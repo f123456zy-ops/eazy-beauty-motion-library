@@ -30,12 +30,18 @@
 <script>
 const items = [{"id": "M01-HookTitle", "name": "黄金3秒钩子大字", "category": "文字", "seconds": 3.0, "use": "片头 0–3 秒钩子；分段弹出 + 玫瑰粉马克笔高亮关键词", "props": "eyebrow, lines[[{text,highlight}]], top, fontSize", "safe": "top 330–700px"}, {"id": "M02-SellingPoints", "name": "卖点打勾清单", "category": "文字", "seconds": 3.5, "use": "中段卖点总结（最多 3 条）；勾号描边 + 光泽扫过", "props": "items[], top", "safe": "中部 900–1250px"}, {"id": "M03-Callout", "name": "细节指示标注", "category": "文字", "seconds": 3.0, "use": "指向刷毛/收纳袋等细节；脉冲圆点 + 引线 + 标签", "props": "x, y, labelX, labelY, text, sub", "safe": "按画面主体调坐标"}, {"id": "M04-KaraokeCaption", "name": "逐字高亮字幕", "category": "文字", "seconds": "按词数自动", "use": "口播/ASMR 花字字幕；当前词玫瑰粉底跳动", "props": "words[], framesPerWord, top", "safe": "top 950–1250px"}, {"id": "M05-SeriesTitle", "name": "栏目标题条", "category": "文字", "seconds": 3.5, "use": "固定栏目识别（Soft Check / มือใหม่ต้องรู้ 等）+ 集数", "props": "series, episode, subtitle, top", "safe": "左上 top≥250px"}, {"id": "M06-PriceBurst", "name": "价格爆炸贴", "category": "带货", "seconds": 3.0, "use": "原价划线 + 新价弹出 + 星芒旋转 + 闪光", "props": "label, oldPrice, newPrice, centerX, centerY", "safe": "中部"}, {"id": "M07-CartCTA", "name": "小黄车引导按钮", "category": "带货", "seconds": 3.0, "use": "结尾引导点击小黄车；呼吸 + 扫光 + 涟漪 + 左下箭头", "props": "text, sub, top", "safe": "top≤1250px"}, {"id": "M08-SocialProof", "name": "好评销量背书", "category": "带货", "seconds": 3.0, "use": "5 星逐个点亮 + 销量数字滚动", "props": "rating, soldPrefix, soldNumber, soldSuffix, top", "safe": "中部"}, {"id": "M09-BeforeAfter", "name": "前后对比分割线", "category": "带货", "seconds": 3.0, "use": "叠在左右分屏素材上；分割线扫入 + ก่อน/หลัง 标签", "props": "beforeLabel, afterLabel, labelTop", "safe": "标签 top≥250px"}, {"id": "M10-SparkleBurst", "name": "柔光闪烁星星", "category": "品牌特效", "seconds": 2.0, "use": "刷毛扫过/洗净/成品揭晓瞬间点缀", "props": "count, centerX, centerY, radius", "safe": "任意"}, {"id": "M11-LogoBug", "name": "角标水印 Logo", "category": "品牌特效", "seconds": 5.0, "use": "全片角标（可循环/拉长）；周期性扫光", "props": "variant(rose/white/deep), logoWidth, right, top, opacity", "safe": "右上 top≥250px"}, {"id": "M12-TransitionBrushSwipe", "name": "刷痕转场", "category": "转场", "seconds": 1.33, "use": "三色化妆刷笔触扫屏转场；剪切点放在第 19 帧", "props": "colors[]", "safe": "全屏"}, {"id": "M13-TransitionBlushPop", "name": "腮红圆形+Logo 转场", "category": "转场", "seconds": 1.2, "use": "粉彩圆铺满→Logo 弹出→光圈打开；剪切点放在第 18 帧", "props": "showLogo", "safe": "全屏"}, {"id": "M14-BrandEndCard", "name": "品牌尾版", "category": "品牌特效", "seconds": 2.5, "use": "每条视频最后 2.5 秒；Logo 擦出 + 扫光 + 口号 + CTA（不透明全屏）", "props": "slogan[], store, cta", "safe": "全屏"}];
 (() => {
+  // Only load & play videos that are on screen (avoids stalled parallel downloads)
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+    else v.pause();
+  }), { rootMargin: '200px' });
   const cats = ['全部', ...new Set(items.map(i => i.category))];
   const f = document.getElementById('filters'), g = document.getElementById('grid');
   const draw = (cat) => {
     g.innerHTML = items.filter(i => cat === '全部' || i.category === cat).map(i => `
       <div class="card">
-        <video src="preview/${i.id}.mp4" autoplay loop muted playsinline></video>
+        <video data-src="preview/${i.id}.mp4" poster="posters/${i.id}.jpg" loop muted playsinline preload="none"></video>
         <div class="meta">
           <b>${i.id.slice(0,3)} ${i.name}</b><br/>
           <span class="tag">${i.category}</span><span class="tag">${i.seconds}${typeof i.seconds === 'number' ? 's' : ''}</span><br/>
@@ -47,6 +53,7 @@ const items = [{"id": "M01-HookTitle", "name": "黄金3秒钩子大字", "catego
         </div>
       </div>`).join('');
     [...f.children].forEach(b => b.classList.toggle('on', b.textContent === cat));
+    g.querySelectorAll('video').forEach(v => io.observe(v));
   };
   f.innerHTML = cats.map(c => `<button>${c}</button>`).join('');
   [...f.children].forEach(b => b.onclick = () => draw(b.textContent));
