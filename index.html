@@ -14,7 +14,10 @@
   .filters button.on { background: #A15D76; color: #fff; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; padding: 8px 40px 60px; }
   .card { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(161,93,118,.12); }
-  .card video { width: 100%; aspect-ratio: 9/16; display: block; background: #EFE6DC; object-fit: cover; }
+  .vbox { position: relative; width: 100%; aspect-ratio: 9/16; background: #EFE6DC; overflow: hidden; cursor: pointer; }
+  .vbox video { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .vbadge { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(74,53,64,0.68); color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; transition: opacity .2s; }
+  .vbadge.hide { opacity: 0; }
   .meta { padding: 12px 16px 16px; font-size: 13px; line-height: 1.5; }
   .meta b { font-size: 15px; color: #A15D76; }
   .tag { display: inline-block; background: #F6DDE4; color: #A15D76; border-radius: 8px; padding: 1px 8px; margin-right: 6px; font-size: 12px; }
@@ -33,18 +36,92 @@
 <script>
 const items = [{"id": "M01-HookTitle", "name": "黄金3秒钩子大字", "category": "文字", "seconds": 3.0, "opaque": false, "use": "片头 0–3 秒钩子；分段弹出 + 玫瑰粉马克笔高亮关键词", "props": "eyebrow, lines[[{text,highlight}]], top, fontSize", "safe": "top 330–700px"}, {"id": "M02-SellingPoints", "name": "卖点打勾清单", "category": "文字", "seconds": 3.5, "opaque": false, "use": "中段卖点总结（最多 3 条）；勾号描边 + 光泽扫过", "props": "items[], top", "safe": "中部 900–1250px"}, {"id": "M03-Callout", "name": "细节指示标注", "category": "文字", "seconds": 3.0, "opaque": false, "use": "指向刷毛/收纳袋等细节；脉冲圆点 + 引线 + 标签", "props": "x, y, labelX, labelY, text, sub", "safe": "按画面主体调坐标"}, {"id": "M04-KaraokeCaption", "name": "逐字高亮字幕", "category": "文字", "seconds": "按词数自动", "opaque": false, "use": "口播/ASMR 花字字幕；当前词玫瑰粉底跳动", "props": "words[], framesPerWord, top", "safe": "top 950–1250px"}, {"id": "M05-SeriesTitle", "name": "栏目标题条", "category": "文字", "seconds": 3.5, "opaque": false, "use": "固定栏目识别（Soft Check / มือใหม่ต้องรู้ 等）+ 集数", "props": "series, episode, subtitle, top", "safe": "左上 top≥250px"}, {"id": "M06-PriceBurst", "name": "价格爆炸贴", "category": "带货", "seconds": 3.0, "opaque": false, "use": "原价划线 + 新价弹出 + 星芒旋转 + 闪光", "props": "label, oldPrice, newPrice, centerX, centerY", "safe": "中部"}, {"id": "M07-CartCTA", "name": "小黄车引导按钮", "category": "带货", "seconds": 3.0, "opaque": false, "use": "结尾引导点击小黄车；呼吸 + 扫光 + 涟漪 + 左下箭头", "props": "text, sub, top", "safe": "top≤1250px"}, {"id": "M08-SocialProof", "name": "好评销量背书", "category": "带货", "seconds": 3.0, "opaque": false, "use": "5 星逐个点亮 + 销量数字滚动", "props": "rating, soldPrefix, soldNumber, soldSuffix, top", "safe": "中部"}, {"id": "M09-BeforeAfter", "name": "前后对比分割线", "category": "带货", "seconds": 3.0, "opaque": false, "use": "叠在左右分屏素材上；分割线扫入 + ก่อน/หลัง 标签", "props": "beforeLabel, afterLabel, labelTop", "safe": "标签 top≥250px"}, {"id": "M10-SparkleBurst", "name": "柔光闪烁星星", "category": "品牌特效", "seconds": 2.0, "opaque": false, "use": "刷毛扫过/洗净/成品揭晓瞬间点缀", "props": "count, centerX, centerY, radius", "safe": "任意"}, {"id": "M11-LogoBug", "name": "角标水印 Logo", "category": "品牌特效", "seconds": 5.0, "opaque": false, "use": "全片角标（可循环/拉长）；周期性扫光", "props": "variant(rose/white/deep), logoWidth, right, top, opacity", "safe": "右上 top≥250px"}, {"id": "M12-TransitionBrushSwipe", "name": "刷痕转场", "category": "转场", "seconds": 1.33, "opaque": false, "use": "三色化妆刷笔触扫屏转场；剪切点放在第 19 帧", "props": "colors[]", "safe": "全屏"}, {"id": "M13-TransitionBlushPop", "name": "腮红圆形+Logo 转场", "category": "转场", "seconds": 1.2, "opaque": false, "use": "粉彩圆铺满→Logo 弹出→光圈打开；剪切点放在第 18 帧", "props": "showLogo", "safe": "全屏"}, {"id": "M14-BrandEndCard", "name": "品牌尾版", "category": "品牌特效", "seconds": 2.5, "opaque": true, "use": "每条视频最后 2.5 秒；Logo 擦出 + 扫光 + 口号 + CTA（不透明全屏）", "props": "slogan[], store, cta", "safe": "全屏"}, {"id": "M15-ProductHeroReveal", "name": "主推单品3D悬浮展示", "category": "产品展示", "seconds": 4.0, "opaque": true, "use": "单品3D悬浮入场 + 旋转圆环标语 + 奶油渐变背景 + 底部价格胶囊（不透明全屏）", "props": "image, eyebrow, title, subtitle, price, badgeText", "safe": "全屏"}, {"id": "M16-ProductAnatomyCard", "name": "产品结构卖点拆解", "category": "产品展示", "seconds": 4.0, "opaque": false, "use": "实拍抠图悬浮 + 3条折线指引动画（拉链/防水/大容量），可透明叠加", "props": "image, title, points[{x,y,lx,ly,label,sub}]", "safe": "中部"}, {"id": "M17-ProductCarouselShowcase", "name": "3D多品轮播橱窗", "category": "产品展示", "seconds": 4.5, "opaque": true, "use": "4款王牌产品3D透视卡片轮播 + 顶部进度条 + 价格标签（不透明全屏）", "props": "header, slides[{image,tag,title,price}]", "safe": "全屏"}, {"id": "M18-BundleComboDrop", "name": "套组加购组合弹出", "category": "产品展示", "seconds": 3.5, "opaque": false, "use": "双产品抠图飞入 + 加号弹跳 + 原价划线 + 省钱胶囊，可透明叠加", "props": "leftImage, rightImage, badge, title, oldPrice, newPrice, saveText", "safe": "中部"}, {"id": "M19-MacroZoomLoupe", "name": "微距放大镜细节", "category": "产品展示", "seconds": 3.5, "opaque": true, "use": "实拍刷毛全屏 + 2.5x 真实像素放大镜沿刷毛滑动 + 规格卡片（不透明全屏）", "props": "image, badge, title, detail, zoom, startX, startY, endX, endY", "safe": "全屏"}, {"id": "M20-KineticBrandOpener", "name": "快闪大片品牌片头", "category": "高级特效", "seconds": 2.5, "opaque": true, "use": "4张产品快切 + 单词闪现 → 奶油丝绸揭幕官方Logo + 闪光（不透明全屏）", "props": "images[], words[], tagline", "safe": "全屏"}, {"id": "M21-FloatingReviewToast", "name": "泰语买家好评弹窗", "category": "高级特效", "seconds": 3.5, "opaque": false, "use": "3条毛玻璃泰语真实好评依次弹出 + 爱心上升粒子，可透明叠加", "props": "top, reviews[{name,initial,text,tag}]", "safe": "中下部安全区"}, {"id": "M22-GlassSpecHUD", "name": "毛玻璃数据评分卡", "category": "高级特效", "seconds": 3.5, "opaque": false, "use": "3个圆形进度环动画（柔软度/不吃粉/便携度）+ 数字滚动，可透明叠加", "props": "top, heading, metrics[{label,value,suffix}]", "safe": "中下部安全区"}];
 (() => {
-  // Only load & play videos that are on screen (avoids stalled parallel downloads)
+  const MAX_CONCURRENT = 3;
+  let activeLoads = 0;
+  const loadQueue = [];
+  const queuedSet = new Set();
+
+  const setBadge = (v, text) => {
+    const b = v.parentElement && v.parentElement.querySelector('.vbadge');
+    if (!b) return;
+    if (text) { b.textContent = text; b.classList.remove('hide'); }
+    else { b.classList.add('hide'); }
+  };
+
+  const tryPlay = (v) => {
+    if (v.dataset.inView !== '1') return;
+    v.muted = true;
+    const p = v.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => setBadge(v, '')).catch(() => setBadge(v, '▶ 点击播放'));
+    }
+  };
+
+  const pumpQueue = () => {
+    while (activeLoads < MAX_CONCURRENT && loadQueue.length > 0) {
+      const v = loadQueue.shift();
+      queuedSet.delete(v);
+      if (!v.isConnected || v.dataset.loaded === '1' || v.dataset.loading === '1') continue;
+      v.dataset.loading = '1';
+      activeLoads++;
+      setBadge(v, '加载中...');
+
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        v.dataset.loading = '0';
+        activeLoads = Math.max(0, activeLoads - 1);
+        pumpQueue();
+      };
+      const timer = setTimeout(release, 10000);
+      const onReady = () => {
+        clearTimeout(timer);
+        v.dataset.loaded = '1';
+        release();
+        if (v.dataset.inView === '1') tryPlay(v);
+      };
+      v.addEventListener('loadeddata', onReady, { once: true });
+      v.addEventListener('canplay', onReady, { once: true });
+      v.addEventListener('error', () => { clearTimeout(timer); setBadge(v, '▶ 重试'); release(); }, { once: true });
+
+      v.preload = 'auto';
+      v.src = v.dataset.src;
+      v.load();
+    }
+  };
+
+  const enqueue = (v) => {
+    if (v.dataset.loaded === '1') { tryPlay(v); return; }
+    if (v.dataset.loading === '1' || queuedSet.has(v)) return;
+    queuedSet.add(v);
+    loadQueue.push(v);
+    pumpQueue();
+  };
+
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     const v = e.target;
-    if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
-    else v.pause();
-  }), { rootMargin: '200px' });
+    if (e.isIntersecting) {
+      v.dataset.inView = '1';
+      enqueue(v);
+    } else {
+      v.dataset.inView = '0';
+      v.pause();
+    }
+  }), { rootMargin: '80px' });
+
   const cats = ['全部', ...new Set(items.map(i => i.category))];
   const f = document.getElementById('filters'), g = document.getElementById('grid');
+
   const draw = (cat) => {
+    loadQueue.length = 0;
+    queuedSet.clear();
     g.innerHTML = items.filter(i => cat === '全部' || i.category === cat).map(i => `
       <div class="card">
-        <video data-src="preview/${i.id}.mp4" poster="posters/${i.id}.jpg" loop muted playsinline preload="none"></video>
+        <div class="vbox">
+          <video data-src="preview-web/${i.id}.mp4" poster="posters/${i.id}.jpg" loop muted playsinline preload="none"></video>
+          <span class="vbadge">加载中...</span>
+        </div>
         <div class="meta">
           <b>${i.id.slice(0,3)} ${i.name}</b><br/>
           <span class="tag">${i.category}</span><span class="tag">${i.seconds}${typeof i.seconds === 'number' ? 's' : ''}</span><span class="tag ${i.opaque ? 'full' : ''}">${i.opaque ? '全屏片段' : '透明叠加'}</span><br/>
@@ -55,8 +132,29 @@ const items = [{"id": "M01-HookTitle", "name": "黄金3秒钩子大字", "catego
         </div>
       </div>`).join('');
     [...f.children].forEach(b => b.classList.toggle('on', b.textContent === cat));
-    g.querySelectorAll('video').forEach(v => io.observe(v));
+    g.querySelectorAll('video').forEach(v => {
+      v.muted = true;
+      v.defaultMuted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.autoplay = true;
+      v.addEventListener('playing', () => setBadge(v, ''));
+      v.addEventListener('canplay', () => { if (v.dataset.inView === '1' && v.paused) tryPlay(v); });
+      v.parentElement.addEventListener('click', () => {
+        if (v.dataset.loaded !== '1') { v.dataset.inView = '1'; enqueue(v); return; }
+        if (v.paused) { v.dataset.inView = '1'; tryPlay(v); }
+        else { v.pause(); setBadge(v, '▶ 点击播放'); }
+      });
+      io.observe(v);
+    });
   };
+
+  document.addEventListener('pointerdown', () => {
+    g.querySelectorAll('video').forEach(v => {
+      if (v.dataset.inView === '1' && v.paused && v.dataset.loaded === '1') tryPlay(v);
+    });
+  }, { once: true });
+
   f.innerHTML = cats.map(c => `<button>${c}</button>`).join('');
   [...f.children].forEach(b => b.onclick = () => draw(b.textContent));
   draw('全部');
